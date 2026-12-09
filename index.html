@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#11152d">
+<title>A Little World for Shimu</title>
+<style>
+:root{--cream:#fff4df;--gold:#f4d59a;--plum:#30203f;--glass:rgba(15,18,43,.82)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10152e;color:var(--cream);font-family:Georgia,"Times New Roman",serif}
+#game{position:fixed;inset:0;overflow:hidden;background:#10152e}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.screen{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(180deg,rgba(9,13,34,.28),rgba(9,13,34,.64));}
+.panel{width:min(560px,94vw);padding:28px 25px;border:1px solid rgba(255,220,174,.72);border-radius:22px;background:linear-gradient(145deg,rgba(30,27,57,.95),rgba(48,31,62,.93));box-shadow:0 18px 70px #050817aa;text-align:center}
+.kicker{letter-spacing:.22em;text-transform:uppercase;font:11px Arial,sans-serif;color:#f0cfa2}
+h1{font-size:clamp(34px,7vw,54px);font-weight:normal;margin:13px 0 8px;color:#fff3dd}
+.subtitle{font-size:17px;line-height:1.55;color:#eadfcf;margin:0 auto 22px;max-width:410px}
+button{font:inherit;cursor:pointer}
+.mainbtn{border:1px solid #f2c994;border-radius:999px;padding:13px 25px;color:#fff6e8;background:linear-gradient(110deg,#8d5a8d,#604c91);font: bold 13px Arial,sans-serif;letter-spacing:.1em;box-shadow:0 7px 24px #07081788}
+.mainbtn:active{transform:scale(.98)}
+.guide{display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:left;margin:20px 0}
+.guideItem{padding:12px;border:1px solid #ffffff20;border-radius:14px;background:#ffffff09}
+.guideItem b{display:block;color:#ffdfad;margin-bottom:5px;font-size:15px}
+.guideItem span{font:13px/1.45 Arial,sans-serif;color:#e6deea}
+.guideIcon{font-size:24px;display:block;margin-bottom:5px}
+#hud{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.hudBtn,.counter{pointer-events:auto;border:1px solid #fff7;border-radius:999px;background:#10152dbb;color:white;backdrop-filter:blur(8px);padding:9px 14px;font:13px Arial,sans-serif}
+.counter{font-size:14px;padding:10px 17px}
+#joystick{position:absolute;left:20px;bottom:22px;width:126px;height:126px;border-radius:50%;border:1px solid #ffffff99;background:#10152d88;backdrop-filter:blur(5px);touch-action:none}
+#stick{position:absolute;left:39px;top:39px;width:46px;height:46px;border-radius:50%;background:#d9c7f1aa;border:1px solid #fff;box-shadow:0 2px 12px #0008}
+.joyArrow{position:absolute;color:#fff9;font:20px Arial;pointer-events:none}
+#up{top:7px;left:55px}#down{bottom:6px;left:55px}#left{left:8px;top:50px}#right{right:8px;top:50px}
+#nearNote{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);border:1px solid #f8d7a2;border-radius:999px;padding:11px 18px;background:#241a36eF;color:#fff3df;font:14px Arial,sans-serif;display:none;white-space:nowrap;box-shadow:0 5px 24px #0008}
+#message{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(430px,90vw);max-height:82vh;overflow-y:auto;padding:20px 20px 16px;background:#f4e5c8;color:#443047;border:1px solid #fff4d7;border-radius:8px 8px 16px 16px;box-shadow:0 12px 38px #0009;display:none;text-align:center}
+#message:before{content:"";position:absolute;inset:7px;border:1px solid #b99a78;border-radius:4px;pointer-events:none}
+#message small{font:10px Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#876b72}
+#message p{position:relative;font-size:clamp(16px,4.2vw,18px);line-height:1.5;margin:12px 4px 16px;white-space:pre-line}
+#closeNote{position:relative;border:1px solid #8c6a7c;border-radius:999px;background:#6e4d75;color:#fff4e6;padding:8px 18px;font:12px Arial,sans-serif}
+#toast{position:absolute;top:72px;left:50%;transform:translateX(-50%);background:#17162bd9;border:1px solid #fff5;border-radius:999px;padding:8px 14px;font:12px Arial,sans-serif;display:none;white-space:nowrap}
+#pauseScreen{display:none}
+#finish .panel{max-width:500px}
+@media(max-width:520px){.panel{padding:23px 17px}.guide{gap:8px}.guideItem{padding:10px}.guideItem span{font-size:12px}#joystick{width:116px;height:116px}#stick{left:35px;top:35px}#up{left:50px}#down{left:50px}#left{top:46px}#right{top:46px}}
+</style>
+</head>
+<body>
+<div id="game">
+  <canvas id="scene"></canvas>
+  <div id="welcome" class="screen">
+    <div class="panel">
+      <div class="kicker">A little world for you</div>
+      <h1>Hi Shimu! <span style="color:#e9a6b4">✿</span></h1>
+      <p class="subtitle">I've made a little world for you. Come, take a little walk and discover what is waiting along the way.</p>
+      <button class="mainbtn" id="begin">BEGIN OUR JOURNEY&nbsp; →</button>
+    </div>
+  </div>
+  <div id="instructions" class="screen" style="display:none">
+    <div class="panel">
+      <div class="kicker">Before you begin</div>
+      <h1 style="font-size:38px">A Little Guide</h1>
+      <p class="subtitle" style="margin-bottom:12px">A few things to help you explore...</p>
+      <div class="guide">
+        <div class="guideItem"><span class="guideIcon">🕹️</span><b>1. Find your way</b><span>Use the joystick to walk along the garden path.</span></div>
+        <div class="guideItem"><span class="guideIcon">🌸</span><b>2. Look carefully</b><span>Little papers are hidden among the flowers and garden corners.</span></div>
+        <div class="guideItem"><span class="guideIcon">✉️</span><b>3. Read a message</b><span>Walk close to a paper, then tap the “Read note” button.</span></div>
+        <div class="guideItem"><span class="guideIcon">🌙</span><b>4. Keep exploring</b><span>There are five notes to discover. See if you can find them all.</span></div>
+      </div>
+      <button class="mainbtn" id="letsGo">LET'S GO&nbsp; →</button>
+    </div>
+  </div>
+  <div id="hud" style="display:none">
+    <button class="hudBtn" id="pause">Ⅱ &nbsp; Pause</button>
+    <div class="counter">✉️ &nbsp; <span id="count">0</span> / 5</div>
+  </div>
+  <div id="joystick" style="display:none" aria-label="Movement joystick">
+    <span class="joyArrow" id="up">▲</span><span class="joyArrow" id="down">▼</span><span class="joyArrow" id="left">◀</span><span class="joyArrow" id="right">▶</span><div id="stick"></div>
+  </div>
+  <button id="nearNote">✉ &nbsp; Read note</button>
+  <div id="toast">Explore the path to find the five notes.</div>
+  <div id="message"><small id="noteNumber">A little note</small><p id="noteText"></p><button id="closeNote">CLOSE &amp; CONTINUE</button></div>
+  <div id="pauseScreen" class="screen"><div class="panel"><div class="kicker">Take your time</div><h1 style="font-size:38px">Paused</h1><p class="subtitle">The garden will be here when you're ready.</p><button class="mainbtn" id="resume">CONTINUE</button></div></div>
+  <div id="finish" class="screen" style="display:none"><div class="panel"><div class="kicker">You found them all</div><h1>Every little note ✨</h1><p class="subtitle">You've discovered all five messages. I hope this little walk left you with a few happy moments to remember.</p><button class="mainbtn" id="again">WALK THROUGH AGAIN</button></div></div>
+</div>
+<script>
+(()=>{
+const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d');
+const bg=new Image(),girl=new Image(); bg.src='assets/garden.png'; girl.src='assets/girl.png';
+let W=0,H=0,dpr=1,scale=1,worldW=1672,camera=0,started=false,paused=false,modal=false,finished=false;
+let player={x:95,y:0,dir:1,walking:false};
+let stick={x:0,y:0,active:false,pointer:null};
+const notes=[
+ {x:250,y:720,text:`My love,
+
+You taught me how beautiful it is to love someone, to care for someone, and to find happiness in the smallest things. You made me realise that love isn't always about grand gestures or perfect words. Sometimes, it's simply about being there, remembering the little things, and making someone feel special.
+
+Before you, I never quite understood how much one person could mean to another. But somehow, you made me understand.
+
+And if there's one thing I want you to know, it's that I'm grateful for every little thing you've taught my heart.`},
+ {x:520,y:690,text:`You know? You have the most beautiful smile, one that suits you perfectly. You would be so proud if you could see that smile through my eyes.`},
+ {x:810,y:705,text:`Remember, Shimu, that Saturday night when our journey began? We were behind the VC Building, and I held your hands for the very first time, promising that I would never let them go. I remember how happy you were that night, and I wish I could relive that moment a thousand times. It's a memory I'll always cherish.`},
+ {x:1110,y:690,text:`You know, Shimu, how much I love being close to you? I feel like I could spend the rest of my life sitting beside you, listening to your voice and gazing into your eyes. I wish I could do that, every single day.`},
+ {x:1450,y:710,text:`I know I can't give you everything, but I hope having me in your life makes it a little better.
+
+I hope I can make you laugh when you need it, make your hard days feel a little less heavy, and be someone you can always talk to.
+
+And years from now, I hope you'll look back and know that having me in your life made it a little more beautiful.`}
+];
+let found=new Set(),near=-1,last=0,petals=[];
+const el=id=>document.getElementById(id);
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;scale=H/941;worldW=1672;player.y=790;}
+addEventListener('resize',resize);resize();
+function show(id){el(id).style.display='flex'}
+function hide(id){el(id).style.display='none'}
+el('begin').onclick=()=>{hide('welcome');show('instructions')};
+el('letsGo').onclick=()=>{hide('instructions');el('hud').style.display='flex';el('joystick').style.display='block';started=true;el('toast').style.display='block';setTimeout(()=>el('toast').style.display='none',3200)};
+el('pause').onclick=()=>{paused=true;show('pauseScreen')};
+el('resume').onclick=()=>{paused=false;hide('pauseScreen')};
+el('again').onclick=()=>{found.clear();player.x=95;finished=false;el('count').textContent='0';hide('finish');started=true;paused=false};
+el('closeNote').onclick=()=>{modal=false;el('message').style.display='none';if(found.size===5){finished=true;show('finish')}};
+el('nearNote').onclick=()=>{if(near>=0&&!modal){modal=true;found.add(near);el('count').textContent=found.size;el('noteNumber').textContent=`NOTE ${near+1} OF 5`;el('noteText').textContent=notes[near].text;el('message').style.display='block';el('nearNote').style.display='none'}};
+function setStick(e){const r=el('joystick').getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),max=37;if(len>max){dx=dx/len*max;dy=dy/len*max}stick.x=dx/max;stick.y=dy/max;el('stick').style.transform=`translate(${dx}px,${dy}px)`;}
+el('joystick').addEventListener('pointerdown',e=>{if(!started||paused||modal)return;stick.active=true;stick.pointer=e.pointerId;el('joystick').setPointerCapture(e.pointerId);setStick(e)});
+el('joystick').addEventListener('pointermove',e=>{if(stick.active&&e.pointerId===stick.pointer)setStick(e)});
+function release(){stick.active=false;stick.x=stick.y=0;stick.pointer=null;el('stick').style.transform='translate(0,0)'}
+el('joystick').addEventListener('pointerup',release);el('joystick').addEventListener('pointercancel',release);el('joystick').addEventListener('lostpointercapture',release);
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+function draw(t){
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+ if(bg.complete&&bg.naturalWidth){
+  const s=H/bg.naturalHeight,ww=bg.naturalWidth*s;worldW=bg.naturalWidth;
+  camera=Math.max(0,Math.min(worldW-W/s,player.x-(W/s)*.43));
+  ctx.drawImage(bg,-camera*s,0,ww,H);
+  // gentle fireflies
+  for(let i=0;i<24;i++){let x=((i*137+t*.009)%worldW-camera)*s,y=(90+(i*83)%650);if(x>-10&&x<W+10){ctx.globalAlpha=.25+.45*Math.sin(t*.002+i);ctx.fillStyle='#ffe9a9';ctx.beginPath();ctx.arc(x,y,1.2+(i%3),0,Math.PI*2);ctx.fill()}}ctx.globalAlpha=1;
+  // notes are placed along the path and remain visible as small physical envelopes
+  notes.forEach((n,i)=>{if(found.has(i))return;let x=(n.x-camera)*s,y=n.y*s+Math.sin(t*.002+i)*3;if(x<-40||x>W+40)return;ctx.save();ctx.shadowColor='#ffdb88';ctx.shadowBlur=18;ctx.fillStyle='#f6dfb8';ctx.strokeStyle='#8d5f61';ctx.lineWidth=1.3;ctx.beginPath();ctx.roundRect(x-13,y-9,26,18,3);ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='#bd8c84';ctx.beginPath();ctx.moveTo(x-12,y-8);ctx.lineTo(x,y+1);ctx.lineTo(x+12,y-8);ctx.stroke();ctx.restore()});
+  if(girl.complete&&girl.naturalWidth){
+   let h=275,w=h*girl.naturalWidth/girl.naturalHeight;
+   const bob=player.walking?Math.sin(t*.018)*3:Math.sin(t*.002)*1.2;
+   ctx.save();ctx.translate((player.x-camera)*s,player.y*s+bob);ctx.scale(player.dir,1);ctx.shadowColor='#101326';ctx.shadowBlur=8;ctx.drawImage(girl,-w*s*.5,-h*s,w*s,h*s);ctx.restore();
+  }
+ }
+ requestAnimationFrame(draw);
+}
+function update(t){
+ let dt=Math.min((t-last)/16.67||1,2);last=t;
+ if(started&&!paused&&!modal&&!finished){
+  let dx=stick.x,dy=stick.y;
+  if(keys['arrowleft']||keys['a'])dx=-1;if(keys['arrowright']||keys['d'])dx=1;
+  if(keys['arrowup']||keys['w'])dy=-.5;if(keys['arrowdown']||keys['s'])dy=.5;
+  player.walking=Math.abs(dx)+Math.abs(dy)>.12;
+  if(player.walking){player.x+=dx*2.4*dt;player.x=Math.max(60,Math.min(worldW-80,player.x));if(dx)player.dir=dx<0?-1:1}
+  near=-1;let best=1e9;notes.forEach((n,i)=>{if(found.has(i))return;let d=Math.hypot(n.x-player.x,(n.y-30)-player.y);if(d<best){best=d;near=i}});
+  if(best<135){el('nearNote').style.display='block'}else{el('nearNote').style.display='none'}
+ }
+ requestAnimationFrame(update);
+}
+bg.onload=()=>{worldW=bg.naturalWidth};requestAnimationFrame(draw);requestAnimationFrame(update);
+})();
+</script>
+</body></html>
